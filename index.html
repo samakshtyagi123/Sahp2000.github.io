@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAHP Command Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dark-bg: #0a0a0a;
+            --dark-card: #1a1a1a;
+            --dark-text: #ffffff;
+            --dark-accent: #ff0000;
+            --dark-secondary: #2a2a2a;
+            --light-bg: #f5f5f5;
+            --light-card: #ffffff;
+            --light-text: #333333;
+            --light-accent: #cc0000;
+            --light-secondary: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background 0.3s, color 0.3s, border 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--dark-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        body.light-theme {
+            background: var(--light-bg);
+            color: var(--light-text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 3px solid var(--dark-accent);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        body.light-theme header {
+            border-bottom-color: var(--light-accent);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--dark-accent);
+        }
+
+        body.light-theme .logo i {
+            color: var(--light-accent);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #ff0000 0%, #cc0000 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .theme-switch {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--dark-secondary);
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 2px solid var(--dark-accent);
+        }
+
+        body.light-theme .theme-switch {
+            background: var(--light-secondary);
+            border-color: var(--light-accent);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 34px;
+            border: 2px solid #ff0000;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 2px;
+            bottom: 2px;
+            background-color: #ff0000;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #f0f0f0;
+            border-color: #cc0000;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+            background-color: #cc0000;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px 20px;
+            margin: 25px 0;
+            border-radius: 10px;
+            border: 2px solid var(--dark-accent);
+            background: var(--dark-card);
+            color: var(--dark-text);
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(255,0,0,0.1);
+        }
+
+        body.light-theme .search-box {
+            background: var(--light-card);
+            color: var(--light-text);
+            border-color: var(--light-accent);
+            box-shadow: 0 5px 15px rgba(204,0,0,0.1);
+        }
+
+        .category {
+            margin-bottom: 40px;
+        }
+
+        .category h2 {
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--dark-accent);
+            background: linear-gradient(90deg, var(--dark-secondary), transparent);
+            border-radius: 0 10px 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        body.light-theme .category h2 {
+            border-left-color: var(--light-accent);
+            background: linear-gradient(90deg, var(--light-secondary), transparent);
+        }
+
+        .commands {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .commands {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .command-card {
+            background: var(--dark-card);
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(255,0,0,0.1);
+            border: 1px solid rgba(255,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .command-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255,0,0,0.2);
+        }
+
+        body.light-theme .command-card {
+            background: var(--light-card);
+            box-shadow: 0 5px 15px rgba(204,0,0,0.1);
+            border-color: rgba(204,0,0,0.2);
+        }
+
+        body.light-theme .command-card:hover {
+            box-shadow: 0 10px 25px rgba(204,0,0,0.2);
+        }
+
+        .command-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark-accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255,0,0,0.3);
+        }
+
+        body.light-theme .command-card h3 {
+            color: var(--light-accent);
+            border-bottom-color: rgba(204,0,0,0.3);
+        }
+
+        .command-item {
+            background: rgba(255,0,0,0.05);
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid var(--dark-accent);
+        }
+
+        body.light-theme .command-item {
+            background: rgba(204,0,0,0.05);
+            border-left-color: var(--light-accent);
+        }
+
+        .command-text {
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+            flex: 1;
+            padding-right: 15px;
+        }
+
+        .copy-btn {
+            background: var(--dark-accent);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: #cc0000;
+            transform: scale(1.05);
+        }
+
+        body.light-theme .copy-btn {
+            background: var(--light-accent);
+        }
+
+        body.light-theme .copy-btn:hover {
+            background: #990000;
+        }
+
+        .copy-all-btn {
+            background: var(--dark-secondary);
+            color: var(--dark-text);
+            border: 2px solid var(--dark-accent);
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .copy-all-btn:hover {
+            background: var(--dark-accent);
+        }
+
+        body.light-theme .copy-all-btn {
+            background: var(--light-secondary);
+            color: var(--light-text);
+            border-color: var(--light-accent);
+        }
+
+        body.light-theme .copy-all-btn:hover {
+            background: var(--light-accent);
+            color: white;
+        }
+
+        .note {
+            padding: 10px 15px;
+            background: rgba(255,0,0,0.1);
+            border-left: 3px solid var(--dark-accent);
+            border-radius: 0 5px 5px 0;
+            margin: 15px 0;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        body.light-theme .note {
+            background: rgba(204,0,0,0.1);
+            border-left-color: var(--light-accent);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 2px solid rgba(255,0,0,0.3);
+            font-size: 1.1rem;
+            background: var(--dark-secondary);
+            border-radius: 10px;
+        }
+
+        body.light-theme footer {
+            border-top-color: rgba(204,0,0,0.3);
+            background: var(--light-secondary);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .emoji {
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>SAHP Command Hub</h1>
+            </div>
+            <div class="theme-switch">
+                <span>🌙 Dark</span>
+                <label class="switch">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="slider"></span>
+                </label>
+                <span>Light ☀️</span>
+            </div>
+        </header>
+
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search SAHP commands...">
+
+        <div class="categories">
+            <!-- Bodycam Section -->
+            <div class="category">
+                <h2><i class="fas fa-video"></i> Bodycam Commands</h2>
+                <div class="commands">
+                    <div class="command-card">
+                        <h3>📹 Attaching Bodycam (In Uniform)</h3>
+                        <div class="command-item">
+                            <div class="command-text">/me Takes out bodycam, attaches it to chest, checks its ballistic and waterproof</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/me ensures it is recording and checks for the red light</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/do It is recording, is ballistic and waterproof</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/me connects the PDA to the nearby SAHP cell tower and cloud servers</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <button class="copy-all-btn" onclick="copyAllCommands(this)"><i class="fas fa-copy"></i> Copy All Commands</button>
+                    </div>
+                    
+                    <div class="command-card">
+                        <h3>🕵️ Attaching Bodycam (Undercover)</h3>
+                        <div class="command-item">
+                            <div class="command-text">/me takes out bodycam and attaches it to belt, hides it, checks its ballistic and waterproof</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/me makes sure it is recording and checks for the red light</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/do It is recording, is ballistic and waterproof</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/me connects PDA to the nearest cell tower</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <button class="copy-all-btn" onclick="copyAllCommands(this)"><i class="fas fa-copy"></i> Copy All Commands</button>
+                    </div>
+                    
+                    <div class="command-card">
+                        <h3>📹 Refreshing Bodycam</h3>
+                        <div class="command-item">
+                            <div class="command-text">/me refreshing bodycam</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/do It is recording</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="note">
+                            <strong>⚡💀 Important:</strong> First, turn on the bodycam (or screen recording software), then type the command while making sure you are clearly visible in the recording as you do it.
+                        </div>
+                        <button class="copy-all-btn" onclick="copyAllCommands(this)"><i class="fas fa-copy"></i> Copy All Commands</button>
+                    </div>
+                    
+                    <div class="command-card">
+                        <h3>🎥 Saving Bodycam</h3>
+                        <div class="command-item">
+                            <div class="command-text">/me saves bodycam footage, uploads it to SAHP servers, and continues recording</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/do It is recording</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <button class="copy-all-btn" onclick="copyAllCommands(this)"><i class="fas fa-copy"></i> Copy All Commands</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jumpsuit Commands -->
+            <div class="category">
+                <h2><i class="fas fa-tshirt"></i> Jumpsuit Commands</h2>
+                <div class="commands">
+                    <div class="command-card">
+                        <h3>🤵 Jumpsuit Procedures</h3>
+                        <div class="command-item">
+                            <div class="command-text">/me takes the XYZ Size Jumpsuit From the Bench</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/me Places the Jumpsuit on the Bed</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <button class="copy-all-btn" onclick="copyAllCommands(this)"><i class="fas fa-copy"></i> Copy All Commands</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Drone Commands -->
+            <div class="category">
+                <h2><i class="fas fa-drone"></i> Drone Commands</h2>
+                <div class="commands">
+                    <div class="command-card">
+                        <h3>✈️ Drone Operations (Work Uniform)</h3>
+                        <div class="command-item">
+                            <div class="command-text">/me launches the SAHP Drone</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <button class="copy-all-btn" onclick="copyAllCommands(this)"><i class="fas fa-copy"></i> Copy All Commands</button>
+                    </div>
+                    
+                    <div class="command-card">
+                        <h3>🕵️ Drone Operations (Undercover)</h3>
+                        <div class="command-item">
+                            <div class="command-text">/me takes the SAHP drone from the trunk and puts it in the backpack</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/me takes the SAHP drone from the backpack and launches it</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/me takes the SAHP drone from the ground and puts it in the backpack</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <button class="copy-all-btn" onclick="copyAllCommands(this)"><i class="fas fa-copy"></i> Copy All Commands</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Commands -->
+            <div class="category">
+                <h2><i class="fas fa-car"></i> Vehicle Procedures</h2>
+                <div class="commands">
+                    <div class="command-card">
+                        <h3>🚔 Breaking Trunk & VIN Check</h3>
+                        <div class="command-item">
+                            <div class="command-text">/me Break the trunk wide open using a crowbar</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/me writes down license plate and searches the license plate through the SAHP database</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/me Kneels down, feels the VIN number under the car and run it through SAHP Database</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <button class="copy-all-btn" onclick="copyAllCommands(this)"><i class="fas fa-copy"></i> Copy All Commands</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Off Duty Commands -->
+            <div class="category">
+                <h2><i class="fas fa-umbrella-beach"></i> Off Duty Procedures</h2>
+                <div class="commands">
+                    <div class="command-card">
+                        <h3>🏝️ Going Off Duty</h3>
+                        <div class="command-item">
+                            <div class="command-text">/me removes SD card from the bodycam and uploads the data to SAHP servers before going off duty.</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/me places ID badge inside the locker until the next shift.</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <button class="copy-all-btn" onclick="copyAllCommands(this)"><i class="fas fa-copy"></i> Copy All Commands</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legal Evidence Transfer -->
+            <div class="category">
+                <h2><i class="fas fa-balance-scale"></i> Legal Evidence Transfer</h2>
+                <div class="commands">
+                    <div class="command-card">
+                        <h3>⚖️ Transfer to Lawyer/Judge</h3>
+                        <div class="note">When suspect requests lawyer or for bench trial (replace "Lawyer" with "Judge")</div>
+                        <div class="command-item">
+                            <div class="command-text">/me stops the bodycam recording and uploads it to the SAHP Cloud Servers successfully.</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/do removes the secondary SSD from the bodycam and hands it over to the lawyer.</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-text">/do puts a new secondary SSD into the bodycam and continues to record.</div>
+                            <button class="copy-btn" onclick="copySingleCommand(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <button class="copy-all-btn" onclick="copyAllCommands(this)"><i class="fas fa-copy"></i> Copy All Commands</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Made By Samaksh Adachi</p>
+        </footer>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        // Check saved theme preference
+        if (localStorage.getItem('theme') === 'light') {
+            body.classList.add('light-theme');
+            themeToggle.checked = true;
+        }
+        
+        themeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                body.classList.add('light-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.remove('light-theme');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+        
+        // Search Functionality
+        const searchInput = document.getElementById('searchInput');
+        const commandCards = document.querySelectorAll('.command-card');
+        
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            commandCards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+        
+        // Copy Single Command Function
+        function copySingleCommand(button) {
+            const commandItem = button.closest('.command-item');
+            const commandText = commandItem.querySelector('.command-text').textContent;
+            
+            navigator.clipboard.writeText(commandText.trim())
+                .then(() => {
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                    }, 2000);
+                })
+                .catch(err => {
+                    console.error('Failed to copy: ', err);
+                    button.innerHTML = '<i class="fas fa-times"></i> Error';
+                    setTimeout(() => {
+                        button.innerHTML = '<i class="fas fa-copy"></i> Copy';
+                    }, 2000);
+                });
+        }
+        
+        // Copy All Commands Function
+        function copyAllCommands(button) {
+            const card = button.closest('.command-card');
+            const commandItems = card.querySelectorAll('.command-item');
+            let textToCopy = '';
+            
+            commandItems.forEach(item => {
+                const commandText = item.querySelector('.command-text').textContent;
+                textToCopy += commandText + '\n';
+            });
+            
+            navigator.clipboard.writeText(textToCopy.trim())
+                .then(() => {
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-check"></i> All Copied!';
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                    }, 2000);
+                })
+                .catch(err => {
+                    console.error('Failed to copy: ', err);
+                    button.innerHTML = '<i class="fas fa-times"></i> Error';
+                    setTimeout(() => {
+                        button.innerHTML = '<i class="fas fa-copy"></i> Copy All Commands';
+                    }, 2000);
+                });
+        }
+    </script>
+</body>
+</html>
